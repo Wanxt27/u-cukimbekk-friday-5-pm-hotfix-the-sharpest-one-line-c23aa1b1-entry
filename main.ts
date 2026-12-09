@@ -6,6 +6,15 @@ const TEXT =
   "fix(prod): Friday 5 PM checkout totals patched — deployed before the weekend could notice";
 
 // --- validate: gate rules for entry.txt ---
+function isConventionalFix(text: string): boolean {
+  return /^fix\([a-z0-9-]+\): /.test(text);
+}
+
+function namesBreakAndFix(text: string): boolean {
+  // A hotfix subject names what broke (checkout totals) and that it is fixed.
+  return text.includes("checkout totals") && /patched|fixed|repaired/.test(text);
+}
+
 function validate(text: string): void {
   if (text.length < 1 || text.length > 100) {
     throw new Error(`entry must be 1-100 chars, got ${text.length}`);
@@ -15,8 +24,11 @@ function validate(text: string): void {
   if (text.includes("\n") || text.includes("\r")) {
     throw new Error("entry must be a single line");
   }
-  if (!text.startsWith("fix(")) {
+  if (!isConventionalFix(text)) {
     throw new Error("entry must read as a conventional fix commit subject");
+  }
+  if (!namesBreakAndFix(text)) {
+    throw new Error("entry must name what broke and that it is fixed");
   }
 }
 
